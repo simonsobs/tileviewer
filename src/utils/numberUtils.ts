@@ -1,12 +1,13 @@
 /**
  * Represents the base number of characters the exponential formatting consumes, excluding the actual
- * exponent value.
- * For example, 1234 -> 1.234e+3 and thus the 3 base characters are:
- *  1. the decimal
- *  2. the "e"
- *  3. the "+" (or "-")
+ * exponent value, the fraction digits and any leading minus sign.
+ * For example, 1234 -> 1.234e+3 and thus the 4 base characters are:
+ *  1. the leading digit
+ *  2. the decimal
+ *  3. the "e"
+ *  4. the "+" (or "-")
  */
-const BASE_NUM_OF_CHARS_FOR_EXPONENTIAL_FORMATTING = 3;
+const BASE_NUM_OF_CHARS_FOR_EXPONENTIAL_FORMATTING = 4;
 
 /**
  * Used to restrict the length of numbers displayed in the UI so as to avoid
@@ -24,16 +25,16 @@ export function formatNumberForDisplay(number: number, maxChars: number = 7) {
     // At this point we need to determine how many exponents there are for the calculation
     // of fractionDigits
     const exponentCharLength = getExponentCharLength(number.toExponential());
-    // Check if exponentCharLength + BASE_NUM_OF_CHARS_FOR_EXPONENTIAL_FORMATTING exceeds maxChars
-    //  Y: set fractionDigits to 0
-    //  N: fractionDigits will be determined based on the two exponent char lengths
+    const signCharLength = number < 0 ? 1 : 0;
+    const reservedCharLength =
+      BASE_NUM_OF_CHARS_FOR_EXPONENTIAL_FORMATTING +
+      exponentCharLength +
+      signCharLength;
+    // Check if the reserved characters leave room for any fraction digits within maxChars
+    //  Y: fractionDigits fills the remaining characters
+    //  N: set fractionDigits to 0
     const fractionDigits =
-      maxChars >
-      BASE_NUM_OF_CHARS_FOR_EXPONENTIAL_FORMATTING + exponentCharLength
-        ? maxChars -
-          BASE_NUM_OF_CHARS_FOR_EXPONENTIAL_FORMATTING -
-          exponentCharLength
-        : 0;
+      maxChars > reservedCharLength ? maxChars - reservedCharLength : 0;
     // Return the original number as a string in exponential form with the number of chars
     // past the decimal as determined by fractionDigits
     return number.toExponential(fractionDigits);

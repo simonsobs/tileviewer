@@ -107,29 +107,17 @@ export function transformBoxCoords(boxExtent: BoxExtent, flipped: boolean) {
   };
 
   if (flipped) {
-    const isLeftRaNegative = boxExtent.top_left_ra < 0;
-    const isRightRaNegative = boxExtent.bottom_right_ra < 0;
+    // Flipping mirrors the box, so its right edge becomes the new left edge. The new right edge is
+    // measured from there rather than flipped too, since an edge at 0 flips to -180, not 180, and
+    // a box straddling 0 has to extend past 180 to stay in one piece across the seam.
     const newRaLeft = transformCoords(
       [boxExtent.bottom_right_ra, boxExtent.bottom_right_dec],
       flipped,
       'layer'
     )[0];
-    if (
-      (isLeftRaNegative && isRightRaNegative) ||
-      (!isLeftRaNegative && !isRightRaNegative)
-    ) {
-      newBoxPosition['top_left_ra'] = newRaLeft;
-      newBoxPosition['bottom_right_ra'] = transformCoords(
-        [boxExtent.top_left_ra, boxExtent.top_left_dec],
-        flipped,
-        'layer'
-      )[0];
-    } else {
-      const newRaRight =
-        newRaLeft + Math.abs(boxExtent.bottom_right_ra - boxExtent.top_left_ra);
-      newBoxPosition['top_left_ra'] = newRaLeft;
-      newBoxPosition['bottom_right_ra'] = newRaRight;
-    }
+    newBoxPosition['top_left_ra'] = newRaLeft;
+    newBoxPosition['bottom_right_ra'] =
+      newRaLeft + Math.abs(boxExtent.bottom_right_ra - boxExtent.top_left_ra);
   }
 
   return newBoxPosition;
